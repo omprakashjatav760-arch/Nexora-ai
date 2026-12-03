@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexora AI</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#090d18;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ padding:20px;background:#121a2d;
+ border-bottom:1px solid #27334d;
+ display:flex;justify-content:space-between;
+ align-items:center;
+}
+.logo{font-size:25px;font-weight:bold;color:#65aaff}
+main{max-width:750px;margin:auto;padding:20px}
+.card{
+ background:#141e32;padding:20px;
+ border:1px solid #293958;border-radius:15px;
+ margin-bottom:18px;
+}
+h2{color:#73adff}
+select,input,button{
+ width:100%;padding:14px;margin-top:12px;
+ border-radius:9px;border:1px solid #344665;
+ background:#0d1525;color:white;font-size:16px;
+}
+button{
+ background:#2879ed;border:0;
+ font-weight:bold;cursor:pointer;
+}
+button:active{opacity:.8}
+#answer{
+ background:#0d1525;padding:15px;
+ border-radius:10px;margin-top:15px;
+ min-height:45px;white-space:pre-wrap;
+}
+.small{color:#aab7cc;font-size:13px}
+footer{text-align:center;color:#8290a7;padding:25px}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">✦ NEXORA AI</div>
+ <div>Multi AI Platform</div>
+</header>
+
+<main>
+ <div class="card">
+  <h2>नमस्ते! Nexora AI में आपका स्वागत है</h2>
+  <p>आप अपने काम में किस तरह की मदद चाहते हैं?</p>
+  <p class="small">एक साथ मिलकर समस्याओं का समाधान करें।</p>
+ </div>
+
+ <div class="card">
+  <h2>AI Chat</h2>
+  <label>AI मॉडल चुनें</label>
+  <select id="model">
+   <option>OpenAI</option>
+   <option>Google Gemini</option>
+   <option>Microsoft AI</option>
+   <option>Anthropic Claude</option>
+   <option>Meta AI</option>
+  </select>
+
+  <input id="question" placeholder="अपना सवाल लिखें...">
+  <button onclick="sendMessage()">Send Message</button>
+  <div id="answer">आपका जवाब यहाँ दिखाई देगा।</div>
+  <p class="small">Demo interface: AI API अभी कनेक्ट नहीं है।</p>
+ </div>
+
+ <div class="card">
+  <h2>🎯 मेरी Quiz</h2>
+  <p id="quiz">भारत की राजधानी क्या है?</p>
+  <button onclick="check('दिल्ली')">दिल्ली</button>
+  <button onclick="check('मुंबई')">मुंबई</button>
+  <button onclick="check('जयपुर')">जयपुर</button>
+  <div id="result"></div>
+ </div>
+</main>
+
+<footer>
+ Nexora AI © 2026 | Your AI Platform
+</footer>
+
+<script>
+function sendMessage(){
+ let q=document.getElementById("question").value;
+ let m=document.getElementById("model").value;
+ if(!q.trim()){
+  alert("पहले अपना सवाल लिखें");
+  return;
+ }
+ document.getElementById("answer").innerText=
+ "आपका सवाल: "+q+
+ "\nचुना गया मॉडल: "+m+
+ "\n\nAI सर्वर कनेक्ट होने के बाद यहाँ असली जवाब आएगा।";
+}
+function check(a){
+ document.getElementById("result").innerText=
+ a==="दिल्ली"?"सही जवाब! 🎉":"फिर कोशिश करें!";
+}
+</script>
+
+</body>
+</html>
