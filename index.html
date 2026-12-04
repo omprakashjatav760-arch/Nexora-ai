@@ -3,108 +3,196 @@
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora AI</title>
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#090d18;color:white;
+ margin:0;background:#080d19;color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:20px;background:#121a2d;
- border-bottom:1px solid #27334d;
- display:flex;justify-content:space-between;
- align-items:center;
+ padding:20px;background:#121d32;
+ text-align:center;border-bottom:1px solid #30415e;
 }
-.logo{font-size:25px;font-weight:bold;color:#65aaff}
-main{max-width:750px;margin:auto;padding:20px}
+.logo{font-size:27px;color:#68aaff;font-weight:bold}
+main{max-width:750px;margin:auto;padding:16px}
 .card{
- background:#141e32;padding:20px;
- border:1px solid #293958;border-radius:15px;
- margin-bottom:18px;
+ background:#131e32;border:1px solid #2d405f;
+ border-radius:15px;padding:18px;margin:15px 0;
 }
-h2{color:#73adff}
-select,input,button{
- width:100%;padding:14px;margin-top:12px;
- border-radius:9px;border:1px solid #344665;
- background:#0d1525;color:white;font-size:16px;
+h2{color:#79b4ff}
+p{color:#c5d2e7}
+input,textarea,select,button{
+ width:100%;padding:13px;margin-top:12px;
+ border-radius:9px;border:1px solid #354967;
+ background:#0b1425;color:white;font-size:15px;
 }
+textarea{min-height:85px;resize:vertical}
 button{
  background:#2879ed;border:0;
  font-weight:bold;cursor:pointer;
 }
-button:active{opacity:.8}
-#answer{
- background:#0d1525;padding:15px;
- border-radius:10px;margin-top:15px;
- min-height:45px;white-space:pre-wrap;
+button:disabled{opacity:.5}
+.preview{
+ width:100%;max-height:280px;object-fit:contain;
+ margin-top:12px;border-radius:10px;
 }
-.small{color:#aab7cc;font-size:13px}
-footer{text-align:center;color:#8290a7;padding:25px}
+.status{color:#80c6ff;margin-top:12px}
+.small{font-size:12px;color:#9baecb}
+footer{text-align:center;padding:25px;color:#8da0bc}
 </style>
 </head>
 <body>
 
 <header>
  <div class="logo">✦ NEXORA AI</div>
- <div>Multi AI Platform</div>
+ <p>All-in-One AI Creation Platform</p>
 </header>
 
 <main>
- <div class="card">
-  <h2>नमस्ते! Nexora AI में आपका स्वागत है</h2>
-  <p>आप अपने काम में किस तरह की मदद चाहते हैं?</p>
-  <p class="small">एक साथ मिलकर समस्याओं का समाधान करें।</p>
- </div>
 
- <div class="card">
-  <h2>AI Chat</h2>
-  <label>AI मॉडल चुनें</label>
-  <select id="model">
-   <option>OpenAI</option>
-   <option>Google Gemini</option>
-   <option>Microsoft AI</option>
-   <option>Anthropic Claude</option>
-   <option>Meta AI</option>
-  </select>
+<div class="card">
+ <h2>नमस्ते! 👋</h2>
+ <p>आप अपने काम में किस तरह की मदद चाहते हैं?</p>
+ <p>Photo, Video और AI Chat एक ही जगह।</p>
+</div>
 
-  <input id="question" placeholder="अपना सवाल लिखें...">
-  <button onclick="sendMessage()">Send Message</button>
-  <div id="answer">आपका जवाब यहाँ दिखाई देगा।</div>
-  <p class="small">Demo interface: AI API अभी कनेक्ट नहीं है।</p>
- </div>
+<div class="card">
+ <h2>🎨 AI PHOTO GENERATOR</h2>
+ <p>Text लिखकर नई Photo बनाएँ</p>
+ <textarea id="photoPrompt"
+ placeholder="जैसे: एक खूबसूरत futuristic city की तस्वीर"></textarea>
+ <button onclick="generate('photo')">
+ Generate Photo
+ </button>
+ <p id="photoStatus" class="status"></p>
+</div>
 
- <div class="card">
-  <h2>🎯 मेरी Quiz</h2>
-  <p id="quiz">भारत की राजधानी क्या है?</p>
-  <button onclick="check('दिल्ली')">दिल्ली</button>
-  <button onclick="check('मुंबई')">मुंबई</button>
-  <button onclick="check('जयपुर')">जयपुर</button>
-  <div id="result"></div>
- </div>
+<div class="card">
+ <h2>📸 PHOTO TO PHOTO</h2>
+ <p>अपनी Photo अपलोड करें</p>
+ <input type="file" id="photoFile"
+ accept="image/*" onchange="preview(this,'photoPreview')">
+ <img id="photoPreview" class="preview" hidden>
+ <textarea id="editPrompt"
+ placeholder="फोटो में क्या बदलाव चाहिए?"></textarea>
+ <button onclick="generate('edit')">
+ Create New Photo
+ </button>
+ <p id="editStatus" class="status"></p>
+</div>
+
+<div class="card">
+ <h2>🎬 AI VIDEO GENERATOR</h2>
+ <p>Text लिखकर वीडियो बनाएँ</p>
+ <textarea id="videoPrompt"
+ placeholder="जैसे: बारिश में futuristic city का cinematic video"></textarea>
+ <button onclick="generate('video')">
+ Generate Video
+ </button>
+ <p id="videoStatus" class="status"></p>
+ <video id="videoResult" controls class="preview" hidden></video>
+</div>
+
+<div class="card">
+ <h2>🖼️ PHOTO TO VIDEO</h2>
+ <p>अपनी Photo अपलोड करके वीडियो बनाएँ</p>
+ <input type="file" id="videoPhoto"
+ accept="image/*" onchange="preview(this,'videoPreview')">
+ <img id="videoPreview" class="preview" hidden>
+ <textarea id="motionPrompt"
+ placeholder="Photo में कैसी movement चाहिए?"></textarea>
+ <button onclick="generate('motion')">
+ Create Video
+ </button>
+ <p id="motionStatus" class="status"></p>
+</div>
+
+<div class="card">
+ <h2>🤖 AI CHAT</h2>
+ <select id="model">
+  <option>OpenAI</option>
+  <option>Google Gemini</option>
+  <option>Microsoft AI</option>
+  <option>Anthropic Claude</option>
+  <option>Meta AI</option>
+ </select>
+ <textarea id="chatPrompt"
+ placeholder="अपना सवाल लिखें"></textarea>
+ <button onclick="generate('chat')">Send Message</button>
+ <p id="chatStatus" class="status"></p>
+</div>
+
 </main>
 
 <footer>
- Nexora AI © 2026 | Your AI Platform
+ Nexora AI © 2026
+ <p>Powered by AI Technology</p>
 </footer>
 
 <script>
-function sendMessage(){
- let q=document.getElementById("question").value;
- let m=document.getElementById("model").value;
- if(!q.trim()){
-  alert("पहले अपना सवाल लिखें");
+function preview(input,id){
+ const file=input.files[0];
+ const img=document.getElementById(id);
+ if(!file)return;
+ if(!file.type.startsWith("image/")){
+  alert("कृपया Image चुनें");
+  input.value="";
   return;
  }
- document.getElementById("answer").innerText=
- "आपका सवाल: "+q+
- "\nचुना गया मॉडल: "+m+
- "\n\nAI सर्वर कनेक्ट होने के बाद यहाँ असली जवाब आएगा।";
+ const reader=new FileReader();
+ reader.onload=e=>{
+  img.src=e.target.result;
+  img.hidden=false;
+ };
+ reader.readAsDataURL(file);
 }
-function check(a){
- document.getElementById("result").innerText=
- a==="दिल्ली"?"सही जवाब! 🎉":"फिर कोशिश करें!";
+
+function generate(type){
+ const messages={
+  photo:"Photo generation API अभी कनेक्ट नहीं है।",
+  edit:"Photo editing API अभी कनेक्ट नहीं है।",
+  video:"Video generation API अभी कनेक्ट नहीं है।",
+  motion:"Photo-to-video API अभी कनेक्ट नहीं है।",
+  chat:"AI Chat API अभी कनेक्ट नहीं है।"
+ };
+
+ const ids={
+  photo:"photoStatus",
+  edit:"editStatus",
+  video:"videoStatus",
+  motion:"motionStatus",
+  chat:"chatStatus"
+ };
+
+ const prompts={
+  photo:document.getElementById("photoPrompt").value,
+  edit:document.getElementById("editPrompt").value,
+  video:document.getElementById("videoPrompt").value,
+  motion:document.getElementById("motionPrompt").value,
+  chat:document.getElementById("chatPrompt").value
+ };
+
+ if(!prompts[type].trim()){
+  alert("पहले अपना Prompt लिखें");
+  return;
+ }
+
+ if(type==="edit" &&
+ !document.getElementById("photoFile").files.length){
+  alert("पहले Photo अपलोड करें");
+  return;
+ }
+
+ if(type==="motion" &&
+ !document.getElementById("videoPhoto").files.length){
+  alert("पहले Photo अपलोड करें");
+  return;
+ }
+
+ document.getElementById(ids[type]).innerText=
+ messages[type]+" अगला चरण: सुरक्षित AI सर्वर कनेक्ट करना।";
 }
 </script>
 
