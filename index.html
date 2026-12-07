@@ -1,48 +1,77 @@
 
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nexora AI</title>
+
 <style>
 *{box-sizing:border-box}
 body{
- margin:0;background:#080d19;color:white;
+ margin:0;
+ background:#080d19;
+ color:white;
  font-family:Arial,sans-serif;
 }
 header{
- padding:20px;background:#121d32;
- text-align:center;border-bottom:1px solid #30415e;
+ padding:20px;
+ background:#121d32;
+ text-align:center;
+ border-bottom:1px solid #30415e;
 }
-.logo{font-size:27px;color:#68aaff;font-weight:bold}
+.logo{
+ font-size:27px;
+ color:#68aaff;
+ font-weight:bold;
+}
 main{max-width:750px;margin:auto;padding:16px}
 .card{
- background:#131e32;border:1px solid #2d405f;
- border-radius:15px;padding:18px;margin:15px 0;
+ background:#131e32;
+ border:1px solid #2d405f;
+ border-radius:15px;
+ padding:18px;
+ margin:15px 0;
 }
 h2{color:#79b4ff}
 p{color:#c5d2e7}
 input,textarea,select,button{
- width:100%;padding:13px;margin-top:12px;
- border-radius:9px;border:1px solid #354967;
- background:#0b1425;color:white;font-size:15px;
+ width:100%;
+ padding:13px;
+ margin-top:12px;
+ border-radius:9px;
+ border:1px solid #354967;
+ background:#0b1425;
+ color:white;
+ font-size:15px;
 }
 textarea{min-height:85px;resize:vertical}
 button{
- background:#2879ed;border:0;
- font-weight:bold;cursor:pointer;
+ background:#2879ed;
+ border:0;
+ font-weight:bold;
+ cursor:pointer;
 }
 button:disabled{opacity:.5}
 .preview{
- width:100%;max-height:280px;object-fit:contain;
- margin-top:12px;border-radius:10px;
+ width:100%;
+ max-height:280px;
+ object-fit:contain;
+ margin-top:12px;
+ border-radius:10px;
 }
-.status{color:#80c6ff;margin-top:12px}
+.status{
+ color:#80c6ff;
+ margin-top:12px;
+ white-space:pre-wrap;
+ overflow-wrap:anywhere;
+}
 .small{font-size:12px;color:#9baecb}
 footer{text-align:center;padding:25px;color:#8da0bc}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -62,10 +91,8 @@ footer{text-align:center;padding:25px;color:#8da0bc}
  <h2>🎨 AI PHOTO GENERATOR</h2>
  <p>Text लिखकर नई Photo बनाएँ</p>
  <textarea id="photoPrompt"
- placeholder="जैसे: एक खूबसूरत futuristic city की तस्वीर"></textarea>
- <button onclick="generate('photo')">
- Generate Photo
- </button>
+ placeholder="अपनी Photo का विवरण लिखें"></textarea>
+ <button onclick="generate('photo')">Generate Photo</button>
  <p id="photoStatus" class="status"></p>
 </div>
 
@@ -77,9 +104,7 @@ footer{text-align:center;padding:25px;color:#8da0bc}
  <img id="photoPreview" class="preview" hidden>
  <textarea id="editPrompt"
  placeholder="फोटो में क्या बदलाव चाहिए?"></textarea>
- <button onclick="generate('edit')">
- Create New Photo
- </button>
+ <button onclick="generate('edit')">Create New Photo</button>
  <p id="editStatus" class="status"></p>
 </div>
 
@@ -87,10 +112,8 @@ footer{text-align:center;padding:25px;color:#8da0bc}
  <h2>🎬 AI VIDEO GENERATOR</h2>
  <p>Text लिखकर वीडियो बनाएँ</p>
  <textarea id="videoPrompt"
- placeholder="जैसे: बारिश में futuristic city का cinematic video"></textarea>
- <button onclick="generate('video')">
- Generate Video
- </button>
+ placeholder="अपने वीडियो का विवरण लिखें"></textarea>
+ <button onclick="generate('video')">Generate Video</button>
  <p id="videoStatus" class="status"></p>
  <video id="videoResult" controls class="preview" hidden></video>
 </div>
@@ -103,24 +126,28 @@ footer{text-align:center;padding:25px;color:#8da0bc}
  <img id="videoPreview" class="preview" hidden>
  <textarea id="motionPrompt"
  placeholder="Photo में कैसी movement चाहिए?"></textarea>
- <button onclick="generate('motion')">
- Create Video
- </button>
+ <button onclick="generate('motion')">Create Video</button>
  <p id="motionStatus" class="status"></p>
 </div>
 
 <div class="card">
  <h2>🤖 AI CHAT</h2>
+
  <select id="model">
-  <option>OpenAI</option>
-  <option>Google Gemini</option>
-  <option>Microsoft AI</option>
-  <option>Anthropic Claude</option>
-  <option>Meta AI</option>
+  <option value="Google Gemini">Google Gemini</option>
+  <option value="OpenAI">OpenAI (अभी कनेक्ट नहीं)</option>
+  <option value="Microsoft AI">Microsoft AI (अभी कनेक्ट नहीं)</option>
+  <option value="Anthropic Claude">Claude (अभी कनेक्ट नहीं)</option>
+  <option value="Meta AI">Meta AI (अभी कनेक्ट नहीं)</option>
  </select>
+
  <textarea id="chatPrompt"
  placeholder="अपना सवाल लिखें"></textarea>
- <button onclick="generate('chat')">Send Message</button>
+
+ <button id="chatButton" onclick="generate('chat')">
+ Send Message
+ </button>
+
  <p id="chatStatus" class="status"></p>
 </div>
 
@@ -132,31 +159,32 @@ footer{text-align:center;padding:25px;color:#8da0bc}
 </footer>
 
 <script>
+
+const API_BASE = "https://nexora-ai-40r0.onrender.com";
+
 function preview(input,id){
  const file=input.files[0];
  const img=document.getElementById(id);
+
  if(!file)return;
+
  if(!file.type.startsWith("image/")){
   alert("कृपया Image चुनें");
   input.value="";
   return;
  }
+
  const reader=new FileReader();
+
  reader.onload=e=>{
   img.src=e.target.result;
   img.hidden=false;
  };
+
  reader.readAsDataURL(file);
 }
 
-function generate(type){
- const messages={
-  photo:"Photo generation API अभी कनेक्ट नहीं है।",
-  edit:"Photo editing API अभी कनेक्ट नहीं है।",
-  video:"Video generation API अभी कनेक्ट नहीं है।",
-  motion:"Photo-to-video API अभी कनेक्ट नहीं है।",
-  chat:"AI Chat API अभी कनेक्ट नहीं है।"
- };
+async function generate(type){
 
  const ids={
   photo:"photoStatus",
@@ -173,6 +201,8 @@ function generate(type){
   motion:document.getElementById("motionPrompt").value,
   chat:document.getElementById("chatPrompt").value
  };
+
+ const status=document.getElementById(ids[type]);
 
  if(!prompts[type].trim()){
   alert("पहले अपना Prompt लिखें");
@@ -191,9 +221,60 @@ function generate(type){
   return;
  }
 
- document.getElementById(ids[type]).innerText=
- messages[type]+" अगला चरण: सुरक्षित AI सर्वर कनेक्ट करना।";
+ if(type!=="chat"){
+  status.innerText=
+   "यह फीचर अभी AI Generation API से कनेक्ट नहीं है।";
+  return;
+ }
+
+ const selectedModel=
+  document.getElementById("model").value;
+
+ if(selectedModel!=="Google Gemini"){
+  status.innerText=
+   "अभी केवल Google Gemini कनेक्ट किया गया है।";
+  return;
+ }
+
+ const button=document.getElementById("chatButton");
+
+ button.disabled=true;
+ status.innerText="Gemini AI जवाब तैयार कर रहा है...";
+
+ try{
+
+  const response=await fetch(API_BASE+"/chat",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json"
+   },
+   body:JSON.stringify({
+    message:prompts.chat
+   })
+  });
+
+  const data=await response.json();
+
+  if(!response.ok){
+   throw new Error(data.error || "Server error");
+  }
+
+  status.innerText="🤖 Gemini AI:\n\n"+data.reply;
+
+ }catch(error){
+
+  status.innerText=
+   "कनेक्शन में समस्या: "+error.message+
+   "\nकृपया थोड़ी देर बाद फिर कोशिश करें।";
+
+ }finally{
+
+  button.disabled=false;
+
+ }
+
 }
+
 </script>
 
 </body>
